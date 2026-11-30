@@ -13,6 +13,7 @@ import io.github.thedude1996.growcalc.calculation.RecipeTarget
 import io.github.thedude1996.growcalc.calculation.TargetKey
 import io.github.thedude1996.growcalc.calculation.TargetMode
 import io.github.thedude1996.growcalc.calculation.TargetValue
+import io.github.thedude1996.growcalc.calculation.WaterProfile
 import io.github.thedude1996.growcalc.model.FertilizerLibrary
 import io.github.thedude1996.growcalc.settings.RecipeDraft
 import io.github.thedude1996.growcalc.settings.RecipeStore
@@ -99,6 +100,9 @@ class RecipeViewModel(
 
     fun setWaterEc(ec: Double?) = updateDraft(external = false) { it.copy(water = it.water.copy(ec = ec ?: 0.0)) }
 
+    /** Replaces the water values with a stored profile (e.g. a waterworks analysis). */
+    fun applyWaterProfile(profile: WaterProfile) = updateDraft(external = true) { it.copy(water = profile) }
+
     fun setTankLiters(liters: Double?) {
         if (liters == null || liters <= 0) return
         updateDraft(external = false) { it.copy(tankLiters = liters) }
@@ -116,6 +120,11 @@ class RecipeViewModel(
     /** Fixes the dose of a selected fertilizer in g/l (null = let the optimizer choose). */
     fun setFixed(id: String, gPerL: Double?) = updateDraft(external = false) { d ->
         if (id !in d.selection) d else d.copy(selection = d.selection + (id to gPerL?.takeIf { it >= 0 }))
+    }
+
+    /** Sets the stock solution concentration of a salt in g/l (null or 0 = dosed as powder). */
+    fun setStock(id: String, gPerL: Double?) = updateDraft(external = false) { d ->
+        d.copy(stockGl = if (gPerL == null || gPerL <= 0) d.stockGl - id else d.stockGl + (id to gPerL))
     }
 
     /** Adds or replaces a fertilizer; built-in ones are stored as an edited copy with the same id. */
@@ -209,7 +218,11 @@ class RecipeViewModel(
         recipes.sortedBy { it.dateMillis }.mapNotNull { r -> r.measuredEc?.let { it to r.ecRaw } }
 
     private fun buildInput(): RecipeInput {
-        val components = fertilizers.filter { it.id in draft.selection }.map { RecipeComponent(it, draft.selection[it.id]) }
+        // The stock concentration belongs to the recipe; it overrides a value stored with the fertilizer
+        val components = fertilizers.filter { it.id in draft.selection }.map { f ->
+            val stock = if (f.liquid) null else draft.stockGl[f.id] ?: f.stockGl
+            RecipeComponent(f.copy(stockGl = stock), draft.selection[f.id])
+        }
         return RecipeInput(draft.target, draft.water, components, draft.tankLiters, RecipeCalculator.calibrationFactor(measurements()))
     }
 

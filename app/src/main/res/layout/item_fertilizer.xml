@@ -56,4 +56,23 @@
             android:inputType="numberDecimal"
             android:saveEnabled="false" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Stock solution of a salt in g/l; the result then also shows the amount of stock solution -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutStock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="48dp"
+        android:layout_marginTop="6dp"
+        android:hint="@string/recipe_stock_field"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editStock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789.,"
+            android:inputType="numberDecimal"
+            android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

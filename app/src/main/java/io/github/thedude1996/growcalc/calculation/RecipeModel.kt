@@ -242,6 +242,9 @@ data class DosedComponent(
     /** ml of stock solution per tank, if a stock concentration is set. */
     val stockMlPerTank: Double? get() = fertilizer.stockGl?.takeIf { it > 0 }?.let { gPerTank / it * 1000.0 }
 
+    /** ml of stock solution per liter of nutrient solution, if a stock concentration is set. */
+    val stockMlPerL: Double? get() = fertilizer.stockGl?.takeIf { it > 0 }?.let { gPerL / it * 1000.0 }
+
     val atMax: Boolean get() = !fixed && fertilizer.maxGl != null && gPerL >= fertilizer.maxGl - 1e-6
 }
 

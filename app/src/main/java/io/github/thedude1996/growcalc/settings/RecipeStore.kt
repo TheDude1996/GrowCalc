@@ -19,7 +19,9 @@ data class RecipeDraft(
     val water: WaterProfile = WaterProfile(),
     /** Selected fertilizer id → fixed dose in g/l (null = optimized). */
     val selection: Map<String, Double?> = emptyMap(),
-    val tankLiters: Double = 100.0
+    val tankLiters: Double = 100.0,
+    /** Fertilizer id → concentration of its stock solution in g/l (solids only). */
+    val stockGl: Map<String, Double> = emptyMap()
 )
 
 data class SavedDose(val fertilizerId: String, val gPerL: Double, val fixed: Boolean)
@@ -169,6 +171,7 @@ object RecipeJson {
             .put("water", toJson(d.water))
             .put("selection", selection)
             .put("tank", d.tankLiters)
+            .put("stock", JSONObject().apply { d.stockGl.forEach { (id, g) -> put(id, g) } })
     }
 
     fun draft(o: JSONObject): RecipeDraft {
@@ -181,7 +184,8 @@ object RecipeJson {
             target = o.optJSONObject("target")?.let(::target) ?: RecipeTarget(),
             water = o.optJSONObject("water")?.let(::water) ?: WaterProfile(),
             selection = map,
-            tankLiters = o.optDouble("tank", 100.0)
+            tankLiters = o.optDouble("tank", 100.0),
+            stockGl = o.optJSONObject("stock")?.let { s -> s.keys().asSequence().associateWith { s.getDouble(it) } }.orEmpty()
         )
     }
 

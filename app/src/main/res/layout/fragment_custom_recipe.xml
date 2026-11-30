@@ -107,6 +107,22 @@
                 android:text="@string/recipe_water_section"
                 android:textAppearance="@style/TextAppearance.Grow.Overline" />
 
+            <!-- Fill in a stored waterworks analysis -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Grow.TextInputLayout.Dropdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:hint="@string/recipe_water_profile">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/dropdownWaterProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <LinearLayout
                 android:id="@+id/waterRows"
                 android:layout_width="match_parent"

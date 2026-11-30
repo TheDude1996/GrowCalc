@@ -35,6 +35,7 @@ import io.github.thedude1996.growcalc.calculation.RecipeWarning
 import io.github.thedude1996.growcalc.calculation.TankGroup
 import io.github.thedude1996.growcalc.calculation.TargetKey
 import io.github.thedude1996.growcalc.calculation.TargetMode
+import io.github.thedude1996.growcalc.model.WaterLibrary
 import io.github.thedude1996.growcalc.settings.SavedRecipe
 import io.github.thedude1996.growcalc.settings.SharedPrefsRecipeStore
 import io.github.thedude1996.growcalc.ui.StatusTone
@@ -78,6 +79,7 @@ class CustomRecipeFragment : Fragment() {
     private val waterFields = mutableMapOf<Element, TextInputEditText>()
     private lateinit var editTank: TextInputEditText
     private lateinit var editWaterEc: TextInputEditText
+    private lateinit var dropdownWaterProfile: MaterialAutoCompleteTextView
 
     /** Suppresses the text listeners while the fields are filled from the state. */
     private var filling = false
@@ -95,6 +97,7 @@ class CustomRecipeFragment : Fragment() {
         dropdownSavedTarget = view.findViewById(R.id.dropdownSavedTarget)
         editEcMax = view.findViewById(R.id.editEcMax)
         waterRows = view.findViewById(R.id.waterRows)
+        dropdownWaterProfile = view.findViewById(R.id.dropdownWaterProfile)
         fertilizerRows = view.findViewById(R.id.fertilizerRows)
         cardResult = view.findViewById(R.id.cardRecipeResult)
         textEc = view.findViewById(R.id.textRecipeEc)
@@ -159,7 +162,7 @@ class CustomRecipeFragment : Fragment() {
         val fields = mutableListOf<Pair<String, TextInputEditText>>()
         editTank = numberField(getString(R.string.recipe_tank_liters)).also { fields += "" to it }
         editWaterEc = numberField(getString(R.string.recipe_water_ec)).also { fields += "" to it }
-        val waterElements = listOf(Element.CA, Element.MG, Element.S, Element.N_NO3, Element.NA, Element.CL, Element.HCO3)
+        val waterElements = listOf(Element.CA, Element.MG, Element.K, Element.NA, Element.S, Element.N_NO3, Element.CL, Element.HCO3)
         waterElements.forEach { e ->
             val edit = numberField(getString(R.string.recipe_water_element_format, elementLabel(e)))
             edit.doAfterTextChanged { if (!filling) viewModel.setWaterValue(e, it.parse()) }
@@ -169,6 +172,10 @@ class CustomRecipeFragment : Fragment() {
         editTank.doAfterTextChanged { if (!filling) viewModel.setTankLiters(it.parse()) }
         editWaterEc.doAfterTextChanged { if (!filling) viewModel.setWaterEc(it.parse()) }
         addGrid(waterRows, fields.map { it.second.parentLayout() })
+
+        val profiles = WaterLibrary.profiles
+        dropdownWaterProfile.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, profiles.map { it.name }))
+        dropdownWaterProfile.setOnItemClickListener { _, _, position, _ -> viewModel.applyWaterProfile(profiles[position]) }
     }
 
     /** Inflates a numeric field; the returned EditText sits inside its TextInputLayout. */
@@ -216,6 +223,9 @@ class CustomRecipeFragment : Fragment() {
             renderedFertilizers = signature
             renderFertilizers(state)
         }
+        // Shows the applied water profile until a value is changed by hand
+        val profileName = WaterLibrary.profiles.find { it == state.draft.water }?.name.orEmpty()
+        if (dropdownWaterProfile.text.toString() != profileName) dropdownWaterProfile.setText(profileName, false)
         renderSavedTargets(state)
         renderResult(state)
         renderSavedRecipes(state)
@@ -233,7 +243,7 @@ class CustomRecipeFragment : Fragment() {
         editEcMax.setText(target.ecMax?.let(::plain).orEmpty())
         editTank.setText(plain(state.draft.tankLiters))
         editWaterEc.setText(state.draft.water.ec.takeIf { it > 0 }?.let(::plain).orEmpty())
-        waterFields.forEach { (e, field) -> field.setText(state.draft.water.values[e]?.let(::plain).orEmpty()) }
+        waterFields.forEach { (e, field) -> field.setText(state.draft.water.values[e]?.let { plainShort(it) }.orEmpty()) }
         filling = false
     }
 
@@ -260,14 +270,35 @@ class CustomRecipeFragment : Fragment() {
             fixedLayout.hint = getString(if (f.liquid) R.string.recipe_fixed_ml else R.string.recipe_fixed_g)
             state.draft.selection[f.id]?.let { gPerL -> fixedEdit.setText(plain(if (f.liquid) gPerL / f.effectiveDensity else gPerL)) }
 
+            // Salts can be dosed from a stock solution; liquids are dosed in ml anyway
+            val stockLayout = row.findViewById<TextInputLayout>(R.id.layoutStock)
+            val stockEdit = row.findViewById<TextInputEditText>(R.id.editStock)
+            stockLayout.isVisible = selected && !f.liquid
+            (state.draft.stockGl[f.id] ?: f.stockGl)?.let { stockEdit.setText(plain(it)) }
+            showStockCheck(stockLayout, f, state.draft.stockGl[f.id] ?: f.stockGl)
+
             check.setOnCheckedChangeListener { _, checked -> viewModel.setSelected(f.id, checked) }
             fixedEdit.doAfterTextChanged { text ->
                 val v = text.parse()
                 viewModel.setFixed(f.id, v?.let { if (f.liquid) it * f.effectiveDensity else it })
             }
+            stockEdit.doAfterTextChanged { text ->
+                val v = text.parse()
+                showStockCheck(stockLayout, f, v)
+                viewModel.setStock(f.id, v)
+            }
             row.findViewById<ImageButton>(R.id.btnEditFertilizer).setOnClickListener { showFertilizerDialog(f) }
             fertilizerRows.addView(row)
         }
+    }
+
+    /** Warns right at the field when the stock concentration exceeds the salt's solubility. */
+    private fun showStockCheck(layout: TextInputLayout, f: Fertilizer, stockGl: Double?) {
+        val solubility = f.solubilityGl
+        layout.error = if (stockGl != null && solubility != null && stockGl > solubility) {
+            getString(R.string.recipe_stock_too_high, solubility)
+        } else null
+        layout.helperText = if (layout.error == null && solubility != null) getString(R.string.recipe_stock_max, solubility) else null
     }
 
     private fun renderResult(state: RecipeUiState) {
@@ -315,10 +346,11 @@ class CustomRecipeFragment : Fragment() {
             if (d.fixed) getString(R.string.recipe_fixed_suffix, f.name) else f.name
         val perTank = if (f.liquid) getString(R.string.recipe_ml_per_tank, d.mlPerTank ?: 0.0)
         else getString(R.string.recipe_g_per_tank, d.gPerTank)
+        // With a stock solution its amount is what gets measured out, so it gets its own line
         row.findViewById<TextView>(R.id.doseTank).text = listOfNotNull(
             perTank,
-            d.stockMlPerTank?.let { getString(R.string.recipe_stock_ml, it) }
-        ).joinToString(" · ")
+            d.stockMlPerTank?.let { getString(R.string.recipe_stock_ml, it, d.stockMlPerL ?: 0.0, f.stockGl ?: 0.0) }
+        ).joinToString("\n")
 
         val layout = row.findViewById<TextInputLayout>(R.id.layoutDose)
         val edit = row.findViewById<TextInputEditText>(R.id.editDose)
@@ -431,7 +463,9 @@ class CustomRecipeFragment : Fragment() {
         val steps = mutableListOf(getString(R.string.mix_step_fill))
         val (acids, salts) = result.components.filter { it.gPerL > 0 }.partition { it.fertilizer.acidConcentration != null }
         listOf(TankGroup.A, TankGroup.B, TankGroup.ANY).forEach { group ->
-            val names = salts.filter { it.fertilizer.group == group }.map { it.fertilizer.name }
+            val names = salts.filter { it.fertilizer.group == group }.map { d ->
+                d.stockMlPerTank?.let { getString(R.string.mix_stock_item, d.fertilizer.name, it) } ?: d.fertilizer.name
+            }
             if (names.isNotEmpty()) steps += getString(R.string.mix_step_group, getString(group.labelRes()), names.joinToString(", "))
         }
         if (acids.isEmpty()) {
@@ -540,7 +574,6 @@ class CustomRecipeFragment : Fragment() {
         val analysisRows = view.findViewById<LinearLayout>(R.id.analysisRows)
 
         val density = numberField(getString(R.string.recipe_fertilizer_density))
-        val stock = numberField(getString(R.string.recipe_fertilizer_stock))
         val maxDose = numberField(getString(R.string.recipe_fertilizer_max))
         val solubility = numberField(getString(R.string.recipe_fertilizer_solubility))
         // Long hints ("Stammlösung (g/L)") need the full width
@@ -555,7 +588,7 @@ class CustomRecipeFragment : Fragment() {
                 getString(R.string.recipe_acid_info, PhosphoricAcid.phosphorusPercent(it), PhosphoricAcid.density(it))
             }
         }
-        val properties = listOfNotNull(acidConcentration.takeIf { isAcid }, density, stock, maxDose, solubility)
+        val properties = listOfNotNull(acidConcentration.takeIf { isAcid }, density, maxDose, solubility)
         addGrid(propertyRows, properties.map { it.parentLayout() }, columns = 1)
         density.parentLayout().isVisible = existing?.liquid == true && !isAcid
         if (isAcid) {
@@ -603,7 +636,6 @@ class CustomRecipeFragment : Fragment() {
             name.setText(f.name)
             liquid.isChecked = f.liquid
             f.densityGml?.let { density.setText(plain(it)) }
-            f.stockGl?.let { stock.setText(plain(it)) }
             f.maxGl?.let { maxDose.setText(plain(it)) }
             f.solubilityGl?.let { solubility.setText(plain(it)) }
             chelated.isChecked = f.chelatedCalcium
@@ -643,7 +675,7 @@ class CustomRecipeFragment : Fragment() {
                     ?: return@setOnClickListener
                 val acid = PhosphoricAcid.fertilizer(existing!!.id, fertilizerName, c, existing.builtIn).copy(
                     group = group ?: TankGroup.B,
-                    stockGl = stock.text.parse()?.takeIf { it > 0 },
+                    stockGl = existing.stockGl,
                     maxGl = maxDose.text.parse()?.takeIf { it > 0 },
                     solubilityGl = solubility.text.parse()?.takeIf { it > 0 },
                     note = existing.note
@@ -664,7 +696,8 @@ class CustomRecipeFragment : Fragment() {
                 liquid = liquid.isChecked,
                 densityGml = if (liquid.isChecked) density.text.parse()?.takeIf { it > 0 } else null,
                 group = group ?: Fertilizer.suggestGroup(analysis),
-                stockGl = stock.text.parse()?.takeIf { it > 0 },
+                // The stock concentration is set per recipe in the fertilizer list
+                stockGl = existing?.stockGl,
                 maxGl = maxDose.text.parse()?.takeIf { it > 0 },
                 solubilityGl = solubility.text.parse()?.takeIf { it > 0 },
                 chelatedCalcium = chelated.isChecked,
@@ -735,6 +768,10 @@ class CustomRecipeFragment : Fragment() {
     private fun format(value: Double, digits: Int): String = String.format(Locale.getDefault(), "%.${digits}f", value)
 
     /** Number without trailing zeros for input fields. */
+    /** Number with at most two decimals for fields filled from an analysis. */
+    private fun plainShort(value: Double): String =
+        java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
     private fun plain(value: Double): String =
         java.math.BigDecimal(value).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 

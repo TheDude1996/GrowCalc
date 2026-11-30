@@ -339,7 +339,12 @@
     <string name="recipe_fixed_suffix">%1$s (fix)</string>
     <string name="recipe_g_per_tank">%.1f g pro Tank</string>
     <string name="recipe_ml_per_tank">%.1f ml pro Tank</string>
-    <string name="recipe_stock_ml">%.0f ml Stammlösung</string>
+    <string name="recipe_stock_ml">→ %1$.0f ml Stammlösung (%3$.0f&#160;g&#8288;/&#8288;L) · %2$.2f&#160;ml&#8288;/&#8288;L</string>
+    <string name="recipe_stock_field">Stammlösung (g/L, optional)</string>
+    <string name="recipe_stock_max">löslich bis %.0f g/L (20 °C)</string>
+    <string name="recipe_stock_too_high">Über der Löslichkeit von %.0f g/L – das Salz löst sich nicht vollständig</string>
+    <string name="mix_stock_item">%1$s: %2$.0f ml Stammlösung</string>
+    <string name="recipe_water_profile">Wasserprofil übernehmen</string>
     <string name="unit_g_per_l">g/L</string>
     <string name="unit_ml_per_l">ml/L</string>
     <string name="recipe_col_target">Ziel</string>
@@ -405,7 +410,6 @@
     <string name="recipe_fertilizer_name">Name</string>
     <string name="recipe_fertilizer_liquid">Flüssig (Dosis in ml)</string>
     <string name="recipe_fertilizer_density">Dichte (g/ml)</string>
-    <string name="recipe_fertilizer_stock">Stammlösung (g/L)</string>
     <string name="recipe_fertilizer_max">Max. Dosis (g/L)</string>
     <string name="recipe_fertilizer_solubility">Löslichkeit (g/L)</string>
     <string name="recipe_fertilizer_group">Stammtank</string>

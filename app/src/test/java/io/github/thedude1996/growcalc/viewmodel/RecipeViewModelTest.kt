@@ -6,6 +6,8 @@ import io.github.thedude1996.growcalc.calculation.Fertilizer
 import io.github.thedude1996.growcalc.calculation.RecipeTarget
 import io.github.thedude1996.growcalc.calculation.TargetKey
 import io.github.thedude1996.growcalc.calculation.TargetMode
+import io.github.thedude1996.growcalc.calculation.RecipeWarning
+import io.github.thedude1996.growcalc.model.WaterLibrary
 import io.github.thedude1996.growcalc.model.FertilizerLibrary
 import io.github.thedude1996.growcalc.settings.RecipeDraft
 import io.github.thedude1996.growcalc.settings.RecipeStore
@@ -153,5 +155,46 @@ class RecipeViewModelTest {
 
         assertEquals(200.0, state.draft.target.values.getValue(TargetKey.K).valueMgL, 1e-9)
         assertEquals("Blüte", state.draft.target.name)
+    }
+
+    @Test
+    fun stockSolution_perSaltInDraft_showsAmountOfStock() {
+        vm.setSelected(FertilizerLibrary.HAIFA_CAL_GG, true)
+        vm.setTargetValue(TargetKey.CA, 100.0)
+        vm.setTankLiters(100.0)
+        vm.calculate()
+        assertNull(state.result!!.components.single().stockMlPerTank)
+
+        // 200 g/l stock: the dose follows the stock without re-optimizing
+        vm.setStock(FertilizerLibrary.HAIFA_CAL_GG, 200.0)
+        val d = state.result!!.components.single()
+        assertEquals(200.0, store.draft!!.stockGl.getValue(FertilizerLibrary.HAIFA_CAL_GG), 1e-9)
+        assertEquals(d.gPerTank / 200.0 * 1000.0, d.stockMlPerTank!!, 1e-9)
+        assertEquals(d.gPerL / 200.0 * 1000.0, d.stockMlPerL!!, 1e-9)
+        assertEquals(100.0 / 189.4 * 100.0 / 200.0 * 1000.0, d.stockMlPerTank!!, 1.0) // ≈ 264 ml
+
+        // Above the solubility of Cal GG (1200 g/l) the calculator warns
+        vm.setStock(FertilizerLibrary.HAIFA_CAL_GG, 1500.0)
+        assertTrue(state.result!!.warnings.any { it is RecipeWarning.SolubilityExceeded })
+
+        vm.setStock(FertilizerLibrary.HAIFA_CAL_GG, null)
+        assertTrue(store.draft!!.stockGl.isEmpty())
+        assertNull(state.result!!.components.single().stockMlPerTank)
+    }
+
+    @Test
+    fun stockSolution_ignoredForLiquids() {
+        vm.setSelected(FertilizerLibrary.CANNA_MONO_TRACE, true)
+        vm.setFixed(FertilizerLibrary.CANNA_MONO_TRACE, 1.0)
+        vm.setStock(FertilizerLibrary.CANNA_MONO_TRACE, 100.0)
+        vm.calculate()
+        assertNull(state.result!!.components.single().stockMlPerTank)
+    }
+
+    @Test
+    fun waterProfile_applied() {
+        vm.applyWaterProfile(WaterLibrary.freiburg1)
+        assertEquals(WaterLibrary.freiburg1, store.draft!!.water)
+        assertEquals(31.3, state.draft.water.mgL(Element.CA), 1e-9)
     }
 }
