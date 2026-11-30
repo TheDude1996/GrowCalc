@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowCalc – Rechner für den Indoor-Anbau</title>
-  <meta name="description" content="GrowCalc: kostenlose Android-App mit Rechnern für Volumenstrom, VPD, DLI, Dünger, PPFD-Lichtmessung und Bewässerung. Offline, ohne Werbung, Open Source (GPL-3.0)." />
+  <meta name="description" content="GrowCalc: kostenlose Android-App mit Rechnern für Volumenstrom, VPD, DLI, Dünger (Herstellerschema und eigene Rezepte), PPFD-Lichtmessung und Bewässerung. Offline, ohne Werbung, Open Source (GPL-3.0)." />
   <meta property="og:title" content="GrowCalc – Rechner für den Indoor-Anbau" />
   <meta property="og:description" content="Sechs Rechner für Klima, Licht, Dünger und Bewässerung – offline, ohne Werbung, Open Source." />
   <meta property="og:image" content="https://thedude1996.github.io/GrowCalc/screenshots/dashboard.png" />
@@ -199,7 +199,7 @@
           <svg viewBox="0 0 24 24"><path d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
           Quellcode
         </a>
-        <div class="hero-meta">Aktuell: Version 0.5.0-beta · Android 7.0 oder neuer · Deutsch &amp; Englisch</div>
+        <div class="hero-meta">Aktuell: Version 0.6.0-beta · Android 7.0 oder neuer · Deutsch &amp; Englisch</div>
       </div>
       <div class="hero-shots">
         <div class="phone"><img src="screenshots/dashboard.png" alt="GrowCalc Dashboard mit sechs Rechner-Kacheln" /></div>
@@ -236,7 +236,7 @@
       <a class="card" href="#duenger">
         <div class="badge" style="background:var(--nut)"><svg viewBox="0 0 24 24" style="fill:var(--nut-i)"><path d="M19.8,18.4L14,10.67V6.5l1.35,-1.69C15.61,4.48 15.38,4 14.96,4H9.04C8.62,4 8.39,4.48 8.65,4.81L10,6.5v4.17L4.2,18.4C3.71,19.06 4.18,20 5,20h14C19.82,20 20.29,19.06 19.8,18.4z"/></svg></div>
         <h3>Dünger-Dosierung</h3>
-        <p>Mengen nach Herstellerschema inkl. Ca:Mg-Korrektur anhand deiner Wasseranalyse.</p>
+        <p>Nach Herstellerschema oder als eigenes Rezept aus Zielwerten – mit Ca:Mg-Korrektur, Spurenelementen und Ionenbilanz.</p>
       </a>
       <a class="card" href="#ppfd">
         <div class="badge" style="background:var(--ppfd)"><svg viewBox="0 0 24 24" style="fill:var(--ppfd-i)"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div>
@@ -310,26 +310,52 @@ VPD_Blatt = SVP(T_Luft + Offset) − SVP(T_Luft) · rF/100</div>
 
     <section class="feature flip" id="duenger">
       <div class="shots two">
-        <div class="phone"><img src="screenshots/duenger_input.png" alt="Dosierrechner: Auswahl von Hersteller, Linie, Programm und Woche" loading="lazy" /></div>
-        <div class="phone"><img src="screenshots/duenger.png" alt="Dosierrechner-Ergebnis mit Mengen, EC und Nährstoffanalyse" loading="lazy" /></div>
+        <div class="phone"><img src="screenshots/duenger_input.png" alt="Dosierrechner im Herstellerschema: Green House Feeding Hybrids, Woche 3 (Blüte), Ca:Mg 3,0 : 1" loading="lazy" /></div>
+        <div class="phone"><img src="screenshots/duenger.png" alt="Ergebnis: Hybrids, Calciumnitrat, Booster PK+ und Mono Trace mit Nährstoffanalyse, Schwefel und Spurenelementen" loading="lazy" /></div>
       </div>
       <div>
         <div class="feature-head">
           <div class="badge" style="background:var(--nut)"><svg viewBox="0 0 24 24" style="fill:var(--nut-i)"><path d="M19.8,18.4L14,10.67V6.5l1.35,-1.69C15.61,4.48 15.38,4 14.96,4H9.04C8.62,4 8.39,4.48 8.65,4.81L10,6.5v4.17L4.2,18.4C3.71,19.06 4.18,20 5,20h14C19.82,20 20.29,19.06 19.8,18.4z"/></svg></div>
-          <div><div class="kicker">Nährstoffe</div><h3>Dosierrechner (Dünger)</h3></div>
+          <div><div class="kicker">Nährstoffe</div><h3>Dosierrechner: Herstellerschema</h3></div>
         </div>
-        <p>Wähle Hersteller, Produktlinie, Programm und die aktuelle Woche – GrowCalc rechnet die Düngermengen für dein Mischvolumen aus und aktualisiert das Ergebnis live bei jeder Änderung. Mit deiner Wasseranalyse (Calcium und Magnesium) wird die Calcium-Gabe so angepasst, dass das gewünschte Ca:Mg-Verhältnis erreicht wird.</p>
+        <p>Wähle Hersteller, Produktlinie, Programm und die aktuelle Woche – GrowCalc rechnet die Düngermengen für dein Mischvolumen aus und aktualisiert das Ergebnis live bei jeder Änderung. Mit deiner Wasseranalyse (Calcium und Magnesium) wird die Calcium-Gabe so angepasst, dass das gewünschte Ca:Mg-Verhältnis erreicht wird. Oben schaltest du jederzeit zum <a href="#rezept">eigenen Rezept</a> um.</p>
         <ul class="checks">
           <li>Schemata von Green House Feeding, Athena und Advanced Nutrients</li>
           <li>Wochen-/Phasenregler und Ziel-Verhältnis Ca:Mg (2,0 – 3,5 : 1)</li>
           <li>Berücksichtigt Ausgangs-EC und Ca/Mg aus dem Leitungswasser</li>
-          <li>Geschätzter Gesamt-EC und Analyse der Endlösung: N, P₂O₅, K₂O, Ca, Mg in mg/L</li>
+          <li>Analyse der Endlösung: N, P₂O₅, K₂O, Ca, Mg sowie Schwefel und Spurenelemente (Fe, Mn, Zn, Cu, B, Mo) in mg/L</li>
+          <li>Green House Feeding mit natriumfreiem Calciumnitrat (Haifa Cal GG) statt GHF Calcium und optional CANNA Mono Trace</li>
           <li>Ergänzt Bittersalz automatisch, wenn zu wenig Magnesium vorhanden ist</li>
         </ul>
       </div>
     </section>
 
-    <section class="feature" id="ppfd">
+    <section class="feature" id="rezept">
+      <div class="shots two">
+        <div class="phone"><img src="screenshots/rezept.png" alt="Eigenes Rezept: Zielwerte in mg/L für N, P, K, Ca und Mg, jeweils genau, höchstens oder mindestens" loading="lazy" /></div>
+        <div class="phone"><img src="screenshots/rezept_ergebnis.png" alt="Ziel/Ist-Vergleich mit Wasser- und Düngeranteil, Abweichungen und Kennzahlen inklusive Ionenbilanz" loading="lazy" /></div>
+      </div>
+      <div>
+        <div class="feature-head">
+          <div class="badge" style="background:var(--nut)"><svg viewBox="0 0 24 24" style="fill:var(--nut-i)"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
+          <div><div class="kicker">Nährstoffe</div><h3>Eigene Rezepte</h3></div>
+        </div>
+        <p>Du mischst aus Einzelsalzen? Gib deine Zielwerte in mg/L ein, dazu dein Wasserprofil und die Dünger, die du im Regal hast – GrowCalc sucht die Dosierung, die alle Ziele am besten trifft, und verteilt sie auf Tank A (Calcium) und Tank B (Sulfat/Phosphat), damit nichts ausfällt.</p>
+        <ul class="checks">
+          <li>Ziele als „genau“, „höchstens“ oder „mindestens“; feste Dosen pro Dünger möglich</li>
+          <li>Ziel/Ist-Tabelle mit Wasser- und Düngeranteil, EC-Prognose, die sich an deinen Messungen kalibriert</li>
+          <li>Düngerbibliothek: Haifa Cal GG, MKP, Hakaphos Grün/Rot, Bittersalz, Kaliumsulfat, Ca-EDTA, Green House Feeding, CANNA Mono Trace – eigene Dünger mit Oxid- oder Elementangaben pro Feld</li>
+          <li>Ionenbilanz: Fehlt Schwefel auf dem Etikett, wird er als Sulfat geschätzt; unplausible Etiketten werden markiert</li>
+          <li>Phosphorsäure über die Konzentration – neutralisiert das Hydrogencarbonat des Wassers und kommt zuletzt in den Tank</li>
+          <li>Mischanleitung, Warnungen zu Ausfällung und Löslichkeit, Rezepte speichern</li>
+        </ul>
+        <div class="formula"><small>So wird gerechnet</small>min Σ w · ((Ist − Ziel) / Ziel)²   (Dosen ≥ 0)
+EC ≈ Σ Kationen [mmol/L] / 10 · Kalibrierfaktor
+S [%] = (Kationen − Anionen) [mol/100 g] / 2 · 32,06</div>
+      </div>
+    </section>
+
+    <section class="feature flip" id="ppfd">
       <div class="shots"><div class="phone"><img src="screenshots/ppfd.png" alt="PPFD-Lichtmesser im Live-Modus: LED Vollspektrum, 511 µmol/m²/s" loading="lazy" /></div></div>
       <div>
         <div class="feature-head">
@@ -347,7 +373,7 @@ VPD_Blatt = SVP(T_Luft + Offset) − SVP(T_Luft) · rF/100</div>
       </div>
     </section>
 
-    <section class="feature flip" id="bewaesserung">
+    <section class="feature" id="bewaesserung">
       <div class="shots two">
         <div class="phone"><img src="screenshots/bewaesserung.png" alt="Bewässerungsrechner: Tropfer 4 L/h, 2 Tropfer pro Topf, zwei Bewässerungen à 3 Minuten" loading="lazy" /></div>
         <div class="phone"><img src="screenshots/bewaesserung_ergebnis.png" alt="Bewässerungsergebnis: 800 ml pro Topf und Tag, 4,8 L für 6 Töpfe, Tank reicht 12,5 Tage" loading="lazy" /></div>
@@ -380,6 +406,7 @@ Tank-Reichweite [Tage] = Tank [L] · 1000 / Tagesmenge [ml]</div>
       <figure><a href="screenshots/vpd.png"><div class="phone"><img src="screenshots/vpd.png" alt="VPD-Rechner" loading="lazy" /></div></a><figcaption>VPD</figcaption></figure>
       <figure><a href="screenshots/ppfd.png"><div class="phone"><img src="screenshots/ppfd.png" alt="PPFD-Lichtmesser" loading="lazy" /></div></a><figcaption>PPFD-Lichtmesser</figcaption></figure>
       <figure><a href="screenshots/duenger.png"><div class="phone"><img src="screenshots/duenger.png" alt="Dosierrechner" loading="lazy" /></div></a><figcaption>Dosierrechner</figcaption></figure>
+      <figure><a href="screenshots/rezept_ergebnis.png"><div class="phone"><img src="screenshots/rezept_ergebnis.png" alt="Eigenes Rezept: Ziel/Ist-Vergleich" loading="lazy" /></div></a><figcaption>Eigenes Rezept</figcaption></figure>
       <figure><a href="screenshots/bewaesserung.png"><div class="phone"><img src="screenshots/bewaesserung.png" alt="Bewässerungsrechner" loading="lazy" /></div></a><figcaption>Bewässerung</figcaption></figure>
     </div>
 
@@ -430,7 +457,11 @@ cd GrowCalc
     </details>
     <details>
       <summary>Warum ist mein Dünger nicht dabei?</summary>
-      <p>Bisher sind Schemata von Green House Feeding, Athena und Advanced Nutrients hinterlegt. Weitere Hersteller können ergänzt werden – Vorschläge mit Link zum offiziellen Düngeschema gerne als Issue oder Pull Request.</p>
+      <p>Als Schema sind bisher Green House Feeding, Athena und Advanced Nutrients hinterlegt. Mit <a href="#rezept">eigenen Rezepten</a> kannst du jeden Dünger nutzen: einfach mit den Werten vom Etikett anlegen – Oxide (P₂O₅, K₂O, MgO, SO₃) oder Elemente, pro Feld wählbar. Weitere Schemata gerne als Issue oder Pull Request mit Link zum offiziellen Düngeschema.</p>
+    </details>
+    <details>
+      <summary>Mein Etikett nennt keinen Schwefel – woher kommt der Wert?</summary>
+      <p>Feste Dünger sind elektrisch neutral. Übersteigen die deklarierten Kationen (NH₄, K, Mg, Ca) die Anionen (NO₃, Phosphat), ist die Lücke fast immer Sulfat. GrowCalc rechnet sie in Schwefel um und kennzeichnet den Wert als „geschätzt“ – bei Hakaphos Rot sind das z.&nbsp;B. 10,9&nbsp;% S. Deklarierter Schwefel wird nie überschrieben, sondern auf Plausibilität geprüft.</p>
     </details>
     <details>
       <summary>Gibt es GrowCalc auch auf Englisch?</summary>
