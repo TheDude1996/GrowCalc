@@ -2,6 +2,16 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [0.7.0-beta] – 2026-11-30
+
+### Hinzugefügt
+- Eigene Rezepte: Stammlösung pro Salz in g/L direkt in der Düngerliste einstellbar; das Ergebnis zeigt die Menge Stammlösung pro Tank und pro Liter, die Mischanleitung nennt die ml Stammlösung, die Löslichkeit wird direkt am Feld geprüft
+- Wasserprofil übernehmen: Trinkwasser Freiburg, Versorgungsbereich 1 (badenova-Analyse vom 02.09.2025) mit einem Tipp eintragen
+- Kalium als Wasserwert
+
+### Behoben
+- Lange Düngernamen im Herstellerschema stoßen nicht mehr an die Mengenangabe
+
 ## [0.6.0-beta] – 2026-11-30
 
 ### Hinzugefügt
