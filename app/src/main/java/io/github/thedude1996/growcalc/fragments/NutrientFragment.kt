@@ -9,12 +9,16 @@ import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButtonToggleGroup
 import androidx.fragment.app.Fragment
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import io.github.thedude1996.growcalc.R
 import io.github.thedude1996.growcalc.calculation.CaMgMode
 import io.github.thedude1996.growcalc.calculation.ComponentKind
+import io.github.thedude1996.growcalc.calculation.CalculationResult
+import io.github.thedude1996.growcalc.calculation.Element
 import io.github.thedude1996.growcalc.calculation.NutrientCalculator
 import io.github.thedude1996.growcalc.model.*
 import io.github.thedude1996.growcalc.ui.StatusTone
@@ -50,6 +54,8 @@ class NutrientFragment : Fragment() {
     private lateinit var editVolume: TextInputEditText
     private lateinit var editWaterCa: TextInputEditText
     private lateinit var editWaterMg: TextInputEditText
+    private lateinit var layoutMonoTrace: TextInputLayout
+    private lateinit var editMonoTrace: TextInputEditText
 
     private lateinit var cardResult: MaterialCardView
     private lateinit var textTotalEc: TextView
@@ -66,6 +72,9 @@ class NutrientFragment : Fragment() {
     private lateinit var textTotalMg: TextView
     private lateinit var textTotalRatio: TextView
     private lateinit var textRatioAssessment: TextView
+    private lateinit var layoutTrace: View
+    private lateinit var traceRows: LinearLayout
+    private lateinit var textTraceHint: TextView
 
     // Water Analysis GHF UI
     private lateinit var layoutWaterAnalysis: View
@@ -90,6 +99,32 @@ class NutrientFragment : Fragment() {
         setupListeners()
         populateManufacturers()
         restoreSelection()
+        setupModeToggle(view)
+    }
+
+    /** Switches between the manufacturer charts and the custom recipe tab (a child fragment). */
+    private fun setupModeToggle(view: View) {
+        val toggle = view.findViewById<MaterialButtonToggleGroup>(R.id.toggleNutrientMode)
+        val schemaContainer = view.findViewById<View>(R.id.schemaContainer)
+        val customContainer = view.findViewById<View>(R.id.customContainer)
+
+        if (childFragmentManager.findFragmentById(R.id.customContainer) == null) {
+            childFragmentManager.beginTransaction().replace(R.id.customContainer, CustomRecipeFragment()).commitNow()
+        }
+
+        fun show(custom: Boolean) {
+            schemaContainer.isVisible = !custom
+            customContainer.isVisible = custom
+        }
+        val custom = viewModel.customMode.value == true
+        toggle.check(if (custom) R.id.btnModeCustom else R.id.btnModeSchema)
+        show(custom)
+        toggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val isCustom = checkedId == R.id.btnModeCustom
+            viewModel.customMode.value = isCustom
+            show(isCustom)
+        }
     }
 
     private fun setupViews(view: View) {
@@ -112,6 +147,8 @@ class NutrientFragment : Fragment() {
         editVolume = view.findViewById(R.id.editVolume)
         editWaterCa = view.findViewById(R.id.editWaterCa)
         editWaterMg = view.findViewById(R.id.editWaterMg)
+        layoutMonoTrace = view.findViewById(R.id.layoutMonoTrace)
+        editMonoTrace = view.findViewById(R.id.editMonoTrace)
 
         cardResult = view.findViewById(R.id.cardResult)
         textTotalEc = view.findViewById(R.id.textTotalEc)
@@ -128,6 +165,9 @@ class NutrientFragment : Fragment() {
         textTotalMg = view.findViewById(R.id.textTotalMg)
         textTotalRatio = view.findViewById(R.id.textTotalRatio)
         textRatioAssessment = view.findViewById(R.id.textRatioAssessment)
+        layoutTrace = view.findViewById(R.id.layoutTrace)
+        traceRows = view.findViewById(R.id.traceRows)
+        textTraceHint = view.findViewById(R.id.textTraceHint)
 
         // Water Analysis GHF
         layoutWaterAnalysis = view.findViewById(R.id.layoutWaterAnalysis)
@@ -158,8 +198,11 @@ class NutrientFragment : Fragment() {
             val inflater = LayoutInflater.from(requireContext())
             result.components.forEach { comp ->
                 val row = inflater.inflate(R.layout.item_component, layoutComponents, false)
-                row.findViewById<TextView>(R.id.componentName).text =
-                    if (comp.kind == ComponentKind.ADDITIVE) getString(R.string.component_epsom_salt) else comp.name
+                row.findViewById<TextView>(R.id.componentName).text = when {
+                    comp.kind == ComponentKind.ADDITIVE -> getString(R.string.component_epsom_salt)
+                    comp.name == NutrientCalculator.CALCIUM -> getString(R.string.component_cal_gg)
+                    else -> comp.name
+                }
                 row.findViewById<TextView>(R.id.componentAmount).text =
                     getString(R.string.amount_format, comp.amountTotal, comp.unit)
                 val dotColor = if (comp.kind == ComponentKind.PRODUCT) R.color.primary_green else R.color.tertiary_earth
@@ -186,6 +229,7 @@ class NutrientFragment : Fragment() {
                 else -> R.string.ratio_ca_heavy to StatusTone.WARN
             }
             textRatioAssessment.showStatus(getString(assessment), tone)
+            renderTrace(result)
 
             // Manufacturer Info UI
             if (result.mode == CaMgMode.MANUFACTURER) {
@@ -210,11 +254,39 @@ class NutrientFragment : Fragment() {
         }
     }
 
+    /** Sulfur and trace elements; hidden for flush weeks and programs without any full product label. */
+    private fun renderTrace(result: CalculationResult) {
+        val analysis = result.analysis
+        if (result.isFlush || !analysis.hasTraceData) {
+            layoutTrace.visibility = View.GONE
+            return
+        }
+        layoutTrace.visibility = View.VISIBLE
+        traceRows.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        fun addRow(label: String, value: String) {
+            val row = inflater.inflate(R.layout.item_key_value, traceRows, false)
+            row.findViewById<TextView>(R.id.keyLabel).text = label
+            row.findViewById<TextView>(R.id.keyValue).text = value
+            traceRows.addView(row)
+        }
+        if (analysis.sEstimated) {
+            addRow("${Element.S.symbol} (${getString(R.string.recipe_estimated)})", "≈ " + getString(R.string.value_format, analysis.s))
+        } else {
+            addRow(Element.S.symbol, getString(R.string.value_format, analysis.s))
+        }
+        analysis.trace.forEach { (element, mgL) -> addRow(element.symbol, getString(R.string.trace_value_format, mgL)) }
+
+        textTraceHint.visibility = if (analysis.traceUnknown.isEmpty()) View.GONE else View.VISIBLE
+        textTraceHint.text = getString(R.string.trace_hint_unknown, analysis.traceUnknown.joinToString(", "))
+    }
+
     private fun setupListeners() {
         editWaterCa.doAfterTextChanged { onInputChanged() }
         editWaterMg.doAfterTextChanged { onInputChanged() }
         editBaselineEc.doAfterTextChanged { onInputChanged() }
         editVolume.doAfterTextChanged { onInputChanged() }
+        editMonoTrace.doAfterTextChanged { onInputChanged() }
 
         // Slider positions map 1:1 to the CaMgMode order
         val currentMode = viewModel.caMgMode.value ?: CaMgMode.RATIO_3_0
@@ -300,6 +372,8 @@ class NutrientFragment : Fragment() {
         textRatioTitle.visibility = ratioVisibility
         sliderRatio.visibility = ratioVisibility
         textSelectedRatio.visibility = ratioVisibility
+        // Mono Trace is part of the charts with a calcium product (Green House Feeding)
+        layoutMonoTrace.visibility = ratioVisibility
 
         sliderWeek.valueFrom = 0f
         sliderWeek.valueTo = (program.weeks.size - 1).toFloat()
@@ -317,6 +391,7 @@ class NutrientFragment : Fragment() {
         viewModel.waterCa.value = editWaterCa.parseDouble() ?: 0.0
         viewModel.waterMg.value = editWaterMg.parseDouble() ?: 0.0
         viewModel.waterEc.value = editBaselineEc.parseDouble() ?: 0.0
+        viewModel.monoTraceMlPerL.value = editMonoTrace.parseDouble()?.coerceAtLeast(0.0) ?: 0.0
 
         val volume = editVolume.parseDouble()
         if (volume == null || volume <= 0.0) {

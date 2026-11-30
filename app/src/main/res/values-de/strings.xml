@@ -28,7 +28,7 @@
     <string name="tile_dli_title">DLI</string>
     <string name="tile_dli_desc">Tageslichtintegral</string>
     <string name="tile_nutrient_title">Dünger</string>
-    <string name="tile_nutrient_desc">Dosierung nach Schema</string>
+    <string name="tile_nutrient_desc">Schema oder eigenes Rezept</string>
     <string name="dashboard_tip_title">Tipp</string>
     <string name="dashboard_tip_text">Kommazahlen kannst du mit Punkt oder Komma eingeben – beides funktioniert.</string>
 
@@ -92,7 +92,7 @@
     <!-- Tool: Nutrient Calculator -->
     <string name="menu_nutrient">Nährstoff-Rechner</string>
     <string name="tool_nutrient_title">Dosierrechner</string>
-    <string name="tool_nutrient_desc">Berechnet die Nährstoffmengen nach Herstellerschema.</string>
+    <string name="tool_nutrient_desc">Nährstoffmengen nach Herstellerschema oder eigenen Zielwerten.</string>
     <string name="hint_manufacturer">Hersteller wählen</string>
     <string name="hint_line">Linie wählen</string>
     <string name="hint_program">Programm wählen</string>
@@ -144,7 +144,7 @@
     <string name="component_epsom_salt">Bittersalz</string>
     <string name="note_athena_pro">Werte sind Gramm pro 10 Liter laut Hersteller, hier auf 1 Liter umgerechnet.</string>
     <string name="note_athena_blended">Dosierung in ml pro Liter. Nutze CaMg bei weichem Wasser/LED.</string>
-    <string name="note_ghf">Düngeschema optimiert auf 3:1 Ca:Mg. Wochenangaben sind Richtwerte je nach Sorte.</string>
+    <string name="note_ghf">Calcium kommt aus natriumfreiem Calciumnitrat (Haifa Cal GG) statt GHF Calcium, in gleicher Ca-Menge – es bringt zusätzlich Nitrat-Stickstoff mit. Düngeschema optimiert auf 3:1 Ca:Mg. Wochenangaben sind Richtwerte je nach Sorte.</string>
     <string name="fehler_volumen">Das Mischvolumen muss größer als 0 sein.</string>
 
     <!-- Tool: PPFD Rechner -->
@@ -282,4 +282,138 @@
     <string name="ergebnis_format">%.1f m³/h</string>
     <string name="temp_format">%.1f °C</string>
     <string name="kpa_format">%.2f kPa</string>
+
+    <!-- Nährstoffrechner: Umschalter, Mono Trace -->
+    <string name="mode_schema">Herstellerschema</string>
+    <string name="mode_custom">Eigenes Rezept</string>
+    <string name="hint_mono_trace">CANNA Mono Trace (ml/L)</string>
+    <string name="helper_mono_trace">Dosis vom Flaschenetikett; leer = wird nicht verwendet</string>
+    <string name="label_trace_section">Schwefel &amp; Spurenelemente aus Dünger (mg/L)</string>
+    <string name="trace_value_format">%.3f</string>
+    <string name="trace_hint_unknown">Keine Schwefel-/Spurenelement-Angaben hinterlegt für: %s. Die Werte sind daher Mindestwerte.</string>
+
+    <!-- Eigene Rezepte -->
+    <string name="recipe_target_section">Ziel (mg/L)</string>
+    <string name="recipe_target_hint">Leere Felder werden ignoriert. „höchstens“ und „mindestens“ wirken als Grenzen.</string>
+    <string name="recipe_saved_targets">Gespeicherte Ziele</string>
+    <string name="recipe_save_target">Speichern</string>
+    <string name="recipe_save_target_title">Ziel speichern</string>
+    <string name="recipe_mg_per_l">mg/L</string>
+    <string name="recipe_ec_max">EC-Grenze (mS/cm, optional)</string>
+    <string name="recipe_n_total">N gesamt</string>
+    <string name="target_mode_exact">genau</string>
+    <string name="target_mode_at_most">höchstens</string>
+    <string name="target_mode_at_least">mindestens</string>
+    <string name="target_mode_ignore">ignorieren</string>
+    <string name="recipe_water_section">Wasser &amp; Tank</string>
+    <string name="recipe_tank_liters">Tank (L)</string>
+    <string name="recipe_water_ec">EC Wasser (mS/cm)</string>
+    <string name="recipe_water_element_format">%1$s Wasser (mg/L)</string>
+    <string name="recipe_fertilizer_section">Dünger</string>
+    <string name="recipe_fertilizer_hint">Vorhandene Dünger anhaken. Eine fixe Dosis bleibt fest, der Rest wird berechnet.</string>
+    <string name="recipe_add_fertilizer">Dünger anlegen</string>
+    <string name="recipe_edit_fertilizer">Dünger bearbeiten</string>
+    <string name="recipe_fixed_g">Fixe Dosis (g/L, optional)</string>
+    <string name="recipe_fixed_ml">Fixe Dosis (ml/L, optional)</string>
+    <string name="recipe_no_analysis">keine Analyse hinterlegt</string>
+    <string name="recipe_liquid">flüssig</string>
+    <string name="recipe_incomplete">Analyse unvollständig</string>
+    <string name="recipe_calculate">Rezept berechnen</string>
+    <string name="recipe_ec_forecast">EC-Prognose</string>
+    <string name="recipe_ec_value">%.2f mS/cm</string>
+    <string name="recipe_ec_raw">Geschätzt aus der Kationensumme (roh %.2f mS/cm).</string>
+    <plurals name="recipe_ec_calibrated">
+        <item quantity="one">Prognose kalibriert mit %1$d Messung (Faktor %2$.2f).</item>
+        <item quantity="other">Prognose kalibriert mit %1$d Messungen (Faktor %2$.2f).</item>
+    </plurals>
+    <string name="recipe_ec_limit">Grenze: %.2f mS/cm</string>
+    <string name="recipe_ec_components">Aus gemessenen Düngerwerten: %.2f mS/cm</string>
+    <string name="recipe_result_recipe">Rezept</string>
+    <string name="recipe_result_targets">Ziel / Ist (mg/L)</string>
+    <string name="recipe_result_ratios">Kennzahlen</string>
+    <string name="recipe_result_warnings">Hinweise</string>
+    <string name="recipe_result_mixing">Mischanleitung</string>
+    <string name="recipe_save">Rezept speichern</string>
+    <string name="recipe_save_title">Rezept speichern</string>
+    <string name="recipe_save_button">Speichern</string>
+    <string name="recipe_fixed_suffix">%1$s (fix)</string>
+    <string name="recipe_g_per_tank">%.1f g pro Tank</string>
+    <string name="recipe_ml_per_tank">%.1f ml pro Tank</string>
+    <string name="recipe_stock_ml">%.0f ml Stammlösung</string>
+    <string name="unit_g_per_l">g/L</string>
+    <string name="unit_ml_per_l">ml/L</string>
+    <string name="recipe_col_target">Ziel</string>
+    <string name="recipe_col_water">Wasser</string>
+    <string name="recipe_col_fertilizer">Dünger</string>
+    <string name="recipe_col_actual">Ist</string>
+    <string name="recipe_col_deviation">Abw.</string>
+    <string name="recipe_deviation_format">%+.0f %%</string>
+    <string name="recipe_ratio_n">N gesamt %1$.0f mg/L · NH₄-Anteil %2$.0f %%</string>
+    <string name="recipe_ratio_n_k">N : K = %.2f : 1</string>
+    <string name="recipe_ratio_ca_mg">Ca : Mg = %.1f : 1</string>
+    <string name="recipe_ratio_k_ca_mg_mass">K : Ca : Mg (Masse) = %1$.1f : %2$.1f : 1</string>
+    <string name="recipe_ratio_k_ca_mg_molar">K : Ca : Mg (mmol) = %1$.1f : %2$.1f : 1</string>
+    <string name="recipe_ion_balance">Kationen %1$.2f / Anionen %2$.2f mmol/L</string>
+    <string name="tank_group_a">Tank A (Calcium)</string>
+    <string name="tank_group_b">Tank B (Sulfat/Phosphat)</string>
+    <string name="tank_group_any">Beliebiger Tank</string>
+    <string name="recipe_group_auto">Automatisch</string>
+    <string name="mix_step_fill" formatted="false">Tank mit etwa 80 % des Wassers füllen.</string>
+    <string name="mix_step_group">%1$s: einzeln einrühren und verteilen – %2$s.</string>
+    <string name="mix_step_finish">Auffüllen, EC messen, pH zuletzt einstellen.</string>
+    <string name="warn_no_supplier">Kein gewählter Dünger liefert %1$s.</string>
+    <string name="warn_nh4_share">Ammonium-Anteil %1$.0f %% liegt über %2$.0f %%.</string>
+    <string name="warn_at_max">%1$s steht auf Höchstdosis – Ziel nicht erreichbar.</string>
+    <string name="warn_ion_balance">Ionenbilanz passt nicht (Kationen %1$.2f, Anionen %2$.2f mmol/L) – Analyse eines Düngers unvollständig?</string>
+    <string name="warn_water_anions">Im Wasserprofil fehlen Anionen: rund %1$.0f mg/L Hydrogencarbonat (HCO₃). Trage HCO₃ aus deiner Wasseranalyse ein, damit die Ionenbilanz stimmt.</string>
+    <string name="warn_sulfate_estimated">%1$s: kein Schwefel auf dem Etikett – %2$.1f %% S als Sulfat aus der Ionenbilanz geschätzt.</string>
+    <string name="warn_label_charge">%1$s: Die Ladungsbilanz des Etiketts geht nicht auf (Kationenüberschuss %2$+.0f %%). Werte prüfen (Oxid umgerechnet?) – oder der Dünger enthält Harnstoff, Chlorid oder Carbonat.</string>
+    <string name="warn_acid_neutralization">Phosphorsäure neutralisiert %1$.0f von %2$.0f mg/L Hydrogencarbonat (%3$.0f %%). Rund 80 %% ergeben pH ≈ 6 – mit pH-Meter feinjustieren.</string>
+    <string name="warn_acid_excess">Die Säure übersteigt das Hydrogencarbonat des Wassers (%1$.0f mg/L) um %2$.2f mmol/L – der pH fällt stark. Dosis senken und mit pH-Meter einstellen.</string>
+    <string name="recipe_acid_concentration">H₃PO₄-Konzentration (%)</string>
+    <string name="recipe_acid_range">0–%1$.0f %%</string>
+    <string name="recipe_acid_info">P %1$.2f %% · Dichte %2$.3f g/ml (20 °C)</string>
+    <string name="recipe_acid_summary">H₃PO₄ %1$.0f %% · %2$.3f g/ml</string>
+    <string name="mix_step_fill_up">Auffüllen und EC messen.</string>
+    <string name="mix_step_acid">%1$s zuletzt in kleinen Schritten unter pH-Messung zugeben (berechnet: insgesamt %2$.1f ml).</string>
+    <string name="recipe_toggle_oxide">Zwischen Oxid und Element umschalten</string>
+    <string name="recipe_label_mismatch">Etikett-Ladungsbilanz %+.0f %% – prüfen</string>
+    <string name="recipe_estimated">geschätzt</string>
+    <string name="recipe_fertilizer_estimate_sulfate">Nicht deklarierte Anionen als Sulfat schätzen</string>
+    <string name="warn_incomplete">Die Analyse von %1$s ist unvollständig, seine Nährstoffe fehlen in den Summen.</string>
+    <string name="warn_precipitation">%1$s und %2$s teilen sich die Stammlösung %3$s – Ausfällung (Gips, Calciumphosphat). Im Tank verdünnt ok, als Konzentrat nie zusammen.</string>
+    <string name="warn_solubility">Stammlösung von %1$s (%2$.0f g/L) liegt über der Löslichkeit (%3$.0f g/L).</string>
+    <string name="warn_coupled">%1$s und %2$s kommen nur gemeinsam aus %3$s (Verhältnis fest %4$.2f : 1).</string>
+    <string name="warn_limited_by">%1$s ist durch die %2$s-Grenze begrenzt.</string>
+    <string name="warn_ec_above_max">EC %1$.2f mS/cm liegt über der Grenze von %2$.2f.</string>
+    <string name="recipe_saved_section">Gespeicherte Rezepte</string>
+    <string name="recipe_calibration_none">Nach dem Ansetzen gemessene EC eintragen, um die Prognose zu kalibrieren.</string>
+    <plurals name="recipe_calibration_info">
+        <item quantity="one">EC-Prognose kalibriert mit %1$d Messung (Faktor %2$.2f).</item>
+        <item quantity="other">EC-Prognose kalibriert mit %1$d Messungen (Faktor %2$.2f).</item>
+    </plurals>
+    <string name="recipe_saved_ec">EC %.2f</string>
+    <string name="recipe_saved_measured_ec">gemessen %.2f</string>
+    <string name="recipe_saved_measured_ph">pH %.1f</string>
+    <string name="recipe_load">Laden</string>
+    <string name="recipe_enter_measurement">Gemessene EC / pH eintragen</string>
+    <string name="recipe_measurement_message">Prognose war %.2f mS/cm.</string>
+    <string name="recipe_measured_ec">EC (mS/cm)</string>
+    <string name="recipe_measured_ph">pH</string>
+    <string name="recipe_delete">Löschen</string>
+    <string name="recipe_reset">Zurücksetzen</string>
+    <string name="recipe_fertilizer_name">Name</string>
+    <string name="recipe_fertilizer_liquid">Flüssig (Dosis in ml)</string>
+    <string name="recipe_fertilizer_density">Dichte (g/ml)</string>
+    <string name="recipe_fertilizer_stock">Stammlösung (g/L)</string>
+    <string name="recipe_fertilizer_max">Max. Dosis (g/L)</string>
+    <string name="recipe_fertilizer_solubility">Löslichkeit (g/L)</string>
+    <string name="recipe_fertilizer_group">Stammtank</string>
+    <string name="recipe_fertilizer_analysis" formatted="false">Analyse (Massen-%)</string>
+    <string name="recipe_fertilizer_oxide">Als Oxide eingeben (P₂O₅, K₂O, CaO, MgO, SO₃)</string>
+    <string name="recipe_fertilizer_chelated">Calcium ist chelatisiert (Ca-EDTA)</string>
+    <string name="recipe_fertilizer_incomplete">Analyse unvollständig</string>
+    <string name="recipe_percent_format">%1$s (%%)</string>
+    <string name="recipe_name_required">Bitte einen Namen eingeben</string>
+    <string name="component_cal_gg">Calciumnitrat (Haifa Cal GG)</string>
 </resources>

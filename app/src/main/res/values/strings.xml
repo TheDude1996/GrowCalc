@@ -29,7 +29,7 @@
     <string name="tile_dli_title">DLI</string>
     <string name="tile_dli_desc">Daily light integral</string>
     <string name="tile_nutrient_title">Nutrients</string>
-    <string name="tile_nutrient_desc">Dosing by feed chart</string>
+    <string name="tile_nutrient_desc">Feed chart or custom recipe</string>
     <string name="dashboard_tip_title">Tip</string>
     <string name="dashboard_tip_text">You can enter decimals with a dot or a comma – both work.</string>
 
@@ -93,7 +93,7 @@
     <!-- Tool: Nutrient Calculator -->
     <string name="menu_nutrient">Nutrient Calculator</string>
     <string name="tool_nutrient_title">Dosing Calculator</string>
-    <string name="tool_nutrient_desc">Calculates nutrient amounts according to the manufacturer\'s feed chart.</string>
+    <string name="tool_nutrient_desc">Nutrient amounts by feed chart or from your own target values.</string>
     <string name="hint_manufacturer">Select manufacturer</string>
     <string name="hint_line">Select line</string>
     <string name="hint_program">Select program</string>
@@ -145,7 +145,7 @@
     <string name="component_epsom_salt">Epsom salt</string>
     <string name="note_athena_pro">Values are grams per 10 liters according to the manufacturer, converted to 1 liter here.</string>
     <string name="note_athena_blended">Dosage in ml per liter. Use CaMg with soft water/LED.</string>
-    <string name="note_ghf">Feed chart optimized for a 3:1 Ca:Mg ratio. Week numbers are guide values depending on the strain.</string>
+    <string name="note_ghf">Calcium comes from sodium-free calcium nitrate (Haifa Cal GG) instead of GHF Calcium, at the same Ca dose – it also adds nitrate nitrogen. Feed chart optimized for a 3:1 Ca:Mg ratio. Week numbers are guide values depending on the strain.</string>
     <string name="fehler_volumen">The mixing volume must be greater than 0.</string>
 
     <!-- Tool: PPFD -->
@@ -283,4 +283,138 @@
     <string name="ergebnis_format">%.1f m³/h</string>
     <string name="temp_format">%.1f °C</string>
     <string name="kpa_format">%.2f kPa</string>
+
+    <!-- Nutrient calculator: mode switch, Mono Trace -->
+    <string name="mode_schema">Feed chart</string>
+    <string name="mode_custom">Custom recipe</string>
+    <string name="hint_mono_trace">CANNA Mono Trace (ml/L)</string>
+    <string name="helper_mono_trace">Dose from the bottle label; empty = not used</string>
+    <string name="label_trace_section">Sulfur &amp; trace elements from fertilizer (mg/L)</string>
+    <string name="trace_value_format">%.3f</string>
+    <string name="trace_hint_unknown">No sulfur/trace element data on file for: %s. The values are therefore minimums.</string>
+
+    <!-- Custom recipes -->
+    <string name="recipe_target_section">Target (mg/L)</string>
+    <string name="recipe_target_hint">Empty fields are ignored. \"At most\" and \"at least\" act as limits.</string>
+    <string name="recipe_saved_targets">Saved targets</string>
+    <string name="recipe_save_target">Save</string>
+    <string name="recipe_save_target_title">Save target</string>
+    <string name="recipe_mg_per_l">mg/L</string>
+    <string name="recipe_ec_max">EC limit (mS/cm, optional)</string>
+    <string name="recipe_n_total">N total</string>
+    <string name="target_mode_exact">exact</string>
+    <string name="target_mode_at_most">at most</string>
+    <string name="target_mode_at_least">at least</string>
+    <string name="target_mode_ignore">ignore</string>
+    <string name="recipe_water_section">Water &amp; tank</string>
+    <string name="recipe_tank_liters">Tank (L)</string>
+    <string name="recipe_water_ec">Water EC (mS/cm)</string>
+    <string name="recipe_water_element_format">%1$s water (mg/L)</string>
+    <string name="recipe_fertilizer_section">Fertilizers</string>
+    <string name="recipe_fertilizer_hint">Tick the fertilizers you have. A fixed dose is kept, the rest is calculated.</string>
+    <string name="recipe_add_fertilizer">Add fertilizer</string>
+    <string name="recipe_edit_fertilizer">Edit fertilizer</string>
+    <string name="recipe_fixed_g">Fixed dose (g/L, optional)</string>
+    <string name="recipe_fixed_ml">Fixed dose (ml/L, optional)</string>
+    <string name="recipe_no_analysis">no analysis entered</string>
+    <string name="recipe_liquid">liquid</string>
+    <string name="recipe_incomplete">analysis incomplete</string>
+    <string name="recipe_calculate">Calculate recipe</string>
+    <string name="recipe_ec_forecast">EC forecast</string>
+    <string name="recipe_ec_value">%.2f mS/cm</string>
+    <string name="recipe_ec_raw">Estimated from the cation sum (raw %.2f mS/cm).</string>
+    <plurals name="recipe_ec_calibrated">
+        <item quantity="one">Forecast calibrated with %1$d measurement (factor %2$.2f).</item>
+        <item quantity="other">Forecast calibrated with %1$d measurements (factor %2$.2f).</item>
+    </plurals>
+    <string name="recipe_ec_limit">Limit: %.2f mS/cm</string>
+    <string name="recipe_ec_components">From measured component values: %.2f mS/cm</string>
+    <string name="recipe_result_recipe">Recipe</string>
+    <string name="recipe_result_targets">Target / actual (mg/L)</string>
+    <string name="recipe_result_ratios">Key figures</string>
+    <string name="recipe_result_warnings">Notes</string>
+    <string name="recipe_result_mixing">Mixing instructions</string>
+    <string name="recipe_save">Save recipe</string>
+    <string name="recipe_save_title">Save recipe</string>
+    <string name="recipe_save_button">Save</string>
+    <string name="recipe_fixed_suffix">%1$s (fixed)</string>
+    <string name="recipe_g_per_tank">%.1f g per tank</string>
+    <string name="recipe_ml_per_tank">%.1f ml per tank</string>
+    <string name="recipe_stock_ml">%.0f ml stock solution</string>
+    <string name="unit_g_per_l">g/L</string>
+    <string name="unit_ml_per_l">ml/L</string>
+    <string name="recipe_col_target">Target</string>
+    <string name="recipe_col_water">Water</string>
+    <string name="recipe_col_fertilizer">Fert.</string>
+    <string name="recipe_col_actual">Actual</string>
+    <string name="recipe_col_deviation">Dev.</string>
+    <string name="recipe_deviation_format">%+.0f %%</string>
+    <string name="recipe_ratio_n">N total %1$.0f mg/L · NH₄ share %2$.0f %%</string>
+    <string name="recipe_ratio_n_k">N : K = %.2f : 1</string>
+    <string name="recipe_ratio_ca_mg">Ca : Mg = %.1f : 1</string>
+    <string name="recipe_ratio_k_ca_mg_mass">K : Ca : Mg (mass) = %1$.1f : %2$.1f : 1</string>
+    <string name="recipe_ratio_k_ca_mg_molar">K : Ca : Mg (mmol) = %1$.1f : %2$.1f : 1</string>
+    <string name="recipe_ion_balance">Cations %1$.2f / anions %2$.2f mmol/L</string>
+    <string name="tank_group_a">Tank A (calcium)</string>
+    <string name="tank_group_b">Tank B (sulfate/phosphate)</string>
+    <string name="tank_group_any">Either tank</string>
+    <string name="recipe_group_auto">Automatic</string>
+    <string name="mix_step_fill" formatted="false">Fill the tank with about 80 % of the water.</string>
+    <string name="mix_step_group">%1$s: stir in one after another – %2$s.</string>
+    <string name="mix_step_finish">Top up, measure EC, adjust pH last.</string>
+    <string name="warn_no_supplier">No selected fertilizer supplies %1$s.</string>
+    <string name="warn_nh4_share">Ammonium share %1$.0f %% is above %2$.0f %%.</string>
+    <string name="warn_at_max">%1$s is at its maximum dose – target not reachable.</string>
+    <string name="warn_ion_balance">Ion balance off (cations %1$.2f, anions %2$.2f mmol/L) – analysis of a fertilizer incomplete?</string>
+    <string name="warn_water_anions">The water profile lacks anions: about %1$.0f mg/L bicarbonate (HCO₃) are missing. Enter HCO₃ from your water report so the ion balance is right.</string>
+    <string name="warn_sulfate_estimated">%1$s: no sulfur on the label – estimated %2$.1f %% S as sulfate from the ion balance.</string>
+    <string name="warn_label_charge">%1$s: the label\'s charges do not balance (cation surplus %2$+.0f %%). Check the values (oxide converted?) – or the fertilizer contains urea, chloride or carbonate.</string>
+    <string name="warn_acid_neutralization">Phosphoric acid neutralizes %1$.0f of %2$.0f mg/L bicarbonate (%3$.0f %%). About 80 %% gives pH ≈ 6 – fine-tune with a pH meter.</string>
+    <string name="warn_acid_excess">The acid exceeds the water\'s bicarbonate (%1$.0f mg/L) by %2$.2f mmol/L – the pH drops steeply. Lower the dose and adjust with a pH meter.</string>
+    <string name="recipe_acid_concentration">H₃PO₄ concentration (%)</string>
+    <string name="recipe_acid_range">0–%1$.0f %%</string>
+    <string name="recipe_acid_info">P %1$.2f %% · density %2$.3f g/ml (20 °C)</string>
+    <string name="recipe_acid_summary">H₃PO₄ %1$.0f %% · %2$.3f g/ml</string>
+    <string name="mix_step_fill_up">Fill up and measure EC.</string>
+    <string name="mix_step_acid">Add %1$s last, in small portions while measuring the pH (calculated: %2$.1f ml in total).</string>
+    <string name="recipe_toggle_oxide">Switch between oxide and element</string>
+    <string name="recipe_label_mismatch">label charge balance %+.0f %% – check</string>
+    <string name="recipe_estimated">estimated</string>
+    <string name="recipe_fertilizer_estimate_sulfate">Estimate undeclared anions as sulfate</string>
+    <string name="warn_incomplete">The analysis of %1$s is incomplete, its nutrients are missing in the totals.</string>
+    <string name="warn_precipitation">%1$s and %2$s share the stock solution %3$s – precipitation (gypsum, calcium phosphate). Diluted in the tank it is fine, never as concentrate.</string>
+    <string name="warn_solubility">Stock solution of %1$s (%2$.0f g/L) exceeds its solubility (%3$.0f g/L).</string>
+    <string name="warn_coupled">%1$s and %2$s only come together from %3$s (fixed ratio %4$.2f : 1).</string>
+    <string name="warn_limited_by">%1$s is limited by the %2$s limit.</string>
+    <string name="warn_ec_above_max">EC %1$.2f mS/cm is above the limit of %2$.2f.</string>
+    <string name="recipe_saved_section">Saved recipes</string>
+    <string name="recipe_calibration_none">Enter the measured EC after mixing to calibrate the forecast.</string>
+    <plurals name="recipe_calibration_info">
+        <item quantity="one">EC forecast calibrated with %1$d measurement (factor %2$.2f).</item>
+        <item quantity="other">EC forecast calibrated with %1$d measurements (factor %2$.2f).</item>
+    </plurals>
+    <string name="recipe_saved_ec">EC %.2f</string>
+    <string name="recipe_saved_measured_ec">measured %.2f</string>
+    <string name="recipe_saved_measured_ph">pH %.1f</string>
+    <string name="recipe_load">Load</string>
+    <string name="recipe_enter_measurement">Enter measured EC / pH</string>
+    <string name="recipe_measurement_message">Forecast was %.2f mS/cm.</string>
+    <string name="recipe_measured_ec">EC (mS/cm)</string>
+    <string name="recipe_measured_ph">pH</string>
+    <string name="recipe_delete">Delete</string>
+    <string name="recipe_reset">Reset</string>
+    <string name="recipe_fertilizer_name">Name</string>
+    <string name="recipe_fertilizer_liquid">Liquid (dosed in ml)</string>
+    <string name="recipe_fertilizer_density">Density (g/ml)</string>
+    <string name="recipe_fertilizer_stock">Stock solution (g/L)</string>
+    <string name="recipe_fertilizer_max">Max. dose (g/L)</string>
+    <string name="recipe_fertilizer_solubility">Solubility (g/L)</string>
+    <string name="recipe_fertilizer_group">Stock tank</string>
+    <string name="recipe_fertilizer_analysis" formatted="false">Analysis (% by mass)</string>
+    <string name="recipe_fertilizer_oxide">Enter as oxides (P₂O₅, K₂O, CaO, MgO, SO₃)</string>
+    <string name="recipe_fertilizer_chelated">Calcium is chelated (Ca-EDTA)</string>
+    <string name="recipe_fertilizer_incomplete">Analysis incomplete</string>
+    <string name="recipe_percent_format">%1$s (%%)</string>
+    <string name="recipe_name_required">Please enter a name</string>
+    <string name="component_cal_gg">Calcium nitrate (Haifa Cal GG)</string>
 </resources>

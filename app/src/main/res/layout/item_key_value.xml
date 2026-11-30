@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One label | value row in the result card, e.g. "Fe | 0.120" -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Grow.KeyRow">
+
+    <TextView
+        android:id="@+id/keyLabel"
+        style="@style/Grow.KeyLabel" />
+
+    <TextView
+        android:id="@+id/keyValue"
+        style="@style/Grow.KeyValue" />
+</LinearLayout>

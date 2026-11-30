@@ -21,6 +21,12 @@ class NutrientViewModel : ViewModel() {
     val mixingVolume = MutableLiveData(10.0)
     val caMgMode = MutableLiveData(CaMgMode.RATIO_3_0)
 
+    /** CANNA Mono Trace in ml/L for charts with a calcium product, 0 = not used. */
+    val monoTraceMlPerL = MutableLiveData(0.0)
+
+    /** true while the custom recipe tab is shown instead of the feed charts. */
+    val customMode = MutableLiveData(false)
+
     // Result State
     private val _calculationResult = MutableLiveData<CalculationResult?>()
     val calculationResult: LiveData<CalculationResult?> = _calculationResult
@@ -62,7 +68,8 @@ class NutrientViewModel : ViewModel() {
             week = program.weeks[weekIndex],
             water = WaterInput(waterCa.value ?: 0.0, waterMg.value ?: 0.0, waterEc.value ?: 0.0),
             volumeLiters = vol,
-            requestedMode = caMgMode.value ?: CaMgMode.RATIO_3_0
+            requestedMode = caMgMode.value ?: CaMgMode.RATIO_3_0,
+            monoTraceMlPerL = monoTraceMlPerL.value ?: 0.0
         )
     }
 }

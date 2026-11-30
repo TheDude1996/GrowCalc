@@ -1,5 +1,9 @@
 package io.github.thedude1996.growcalc.model
 
+import io.github.thedude1996.growcalc.calculation.Element
+import io.github.thedude1996.growcalc.calculation.Fertilizer
+import io.github.thedude1996.growcalc.calculation.Oxide
+
 data class Manufacturer(
     val name: String,
     val lines: List<NutrientLine>
@@ -44,18 +48,45 @@ data class NutrientProfile(
     val p2o5: Double = 0.0,
     val k2o: Double = 0.0,
     val ca: Double = 0.0,
-    val mg: Double = 0.0
+    val mg: Double = 0.0,
+    val s: Double = 0.0,
+    /** Trace element → % by weight. Only meaningful if [traceKnown]. */
+    val trace: Map<Element, Double> = emptyMap(),
+    /** True if S and trace elements come from the full label; false if the label is not on file. */
+    val traceKnown: Boolean = false,
+    /** [s] is estimated from the label's charge gap (no sulfur declared). */
+    val sEstimated: Boolean = false
+) {
+    companion object {
+        /** Trace elements shown for the schemas, in display order. */
+        val TRACE_ELEMENTS = listOf(Element.FE, Element.MN, Element.ZN, Element.CU, Element.B, Element.MO)
+    }
+}
+
+/** Full label profile (N, P2O5, K2O, Ca, Mg, S and trace elements in %) of a library fertilizer. */
+private fun profileOf(f: Fertilizer) = NutrientProfile(
+    n = f.percent(Element.N_NO3) + f.percent(Element.N_NH4),
+    p2o5 = Oxide.P2O5.fromElement(f.percent(Element.P)),
+    k2o = Oxide.K2O.fromElement(f.percent(Element.K)),
+    ca = f.percent(Element.CA),
+    mg = f.percent(Element.MG),
+    s = f.percent(Element.S),
+    trace = NutrientProfile.TRACE_ELEMENTS.associateWith { f.percent(it) },
+    traceKnown = !f.incomplete,
+    sEstimated = f.estimatedSulfurPercent > 0
 )
 
 object NutrientDataProvider {
     // Nutrient Profiles (Guaranteed Analysis)
     private val profiles = mapOf(
-        "Grow" to NutrientProfile(n = 24.0, p2o5 = 6.0, k2o = 12.0, mg = 1.2),
+        // Grow, Hybrids and Booster PK+ come from the product labels in the fertilizer library
+        "Grow" to profileOf(FertilizerLibrary.ghfGrow),
         "Short Flowering" to NutrientProfile(n = 16.0, p2o5 = 6.0, k2o = 26.0, mg = 2.0),
-        "Hybrids" to NutrientProfile(n = 15.0, p2o5 = 7.0, k2o = 22.0, mg = 3.6),
+        "Hybrids" to profileOf(FertilizerLibrary.ghfHybrids),
         "Long Flowering" to NutrientProfile(n = 18.0, p2o5 = 12.0, k2o = 18.0, mg = 1.2),
-        "Booster PK+" to NutrientProfile(p2o5 = 30.0, k2o = 27.0, mg = 5.0),
-        "Calcium" to NutrientProfile(ca = 9.0), // GHF Calcium provides 9% chelated Calcium
+        "Booster PK+" to profileOf(FertilizerLibrary.ghfBoosterPk),
+        // Replaces GHF Calcium, which contains sodium
+        CAL_GG to profileOf(FertilizerLibrary.haifaCalGg),
 
         "Core" to NutrientProfile(n = 14.0, ca = 17.0),
         "Athena_Grow" to NutrientProfile(n = 2.0, p2o5 = 8.0, k2o = 20.0, mg = 3.0),
@@ -180,17 +211,28 @@ object NutrientDataProvider {
         return NutrientComponent(name, dosage, unit, profiles[key] ?: NutrientProfile(), densities[key] ?: 1.0)
     }
 
+    /** Name of the calcium product in the GHF charts. */
+    const val CAL_GG = "Haifa Cal GG"
+
+    /** The original chart dosed GHF Calcium (9 % Ca); Haifa Cal GG gives the same amount of calcium. */
+    private const val GHF_CALCIUM_PERCENT = 9.0
+
+    private fun calciumNitrate(ghfCalciumDose: Double): NutrientComponent {
+        val calGgCa = FertilizerLibrary.haifaCalGg.percent(Element.CA)
+        return comp(CAL_GG, ghfCalciumDose * GHF_CALCIUM_PERCENT / calGgCa, "g")
+    }
+
     private fun createGHFProgram(name: String, flowerComp: String, isSoil: Boolean, bloomWeeks: Int): FeedProgram {
         val weeks = mutableListOf<FeedWeek>()
         
         // Seedling / Early Veg
-        weeks.add(FeedWeek("1 (V)", if (isSoil) 0.5 else 0.8, listOf(comp("Grow", 0.25, "g"), comp("Calcium", if (isSoil) 0.1 else 0.2, "g")), numberedWeek = true))
+        weeks.add(FeedWeek("1 (V)", if (isSoil) 0.5 else 0.8, listOf(comp("Grow", 0.25, "g"), calciumNitrate(if (isSoil) 0.1 else 0.2)), numberedWeek = true))
         
         // Mid Veg
-        weeks.add(FeedWeek("2-3 (V)", if (isSoil) 1.0 else 1.4, listOf(comp("Grow", 0.5, "g"), comp("Calcium", if (isSoil) 0.2 else 0.4, "g")), numberedWeek = true))
+        weeks.add(FeedWeek("2-3 (V)", if (isSoil) 1.0 else 1.4, listOf(comp("Grow", 0.5, "g"), calciumNitrate(if (isSoil) 0.2 else 0.4)), numberedWeek = true))
         
         // Late Veg
-        weeks.add(FeedWeek("4+ (V)", if (isSoil) 1.2 else 1.6, listOf(comp("Grow", 0.7, "g"), comp("Calcium", if (isSoil) 0.3 else 0.5, "g")), numberedWeek = true))
+        weeks.add(FeedWeek("4+ (V)", if (isSoil) 1.2 else 1.6, listOf(comp("Grow", 0.7, "g"), calciumNitrate(if (isSoil) 0.3 else 0.5)), numberedWeek = true))
         
         // Bloom Phases
         for (i in 1..bloomWeeks) {
@@ -206,7 +248,7 @@ object NutrientDataProvider {
             val baseDosage = if (i <= 2) 0.7 else 1.0
             val components = mutableListOf(
                 comp(flowerComp, baseDosage, "g"),
-                comp("Calcium", if (isSoil) 0.3 else 0.5, "g")
+                calciumNitrate(if (isSoil) 0.3 else 0.5)
             )
 
             // PK+ Booster Logic: Starts Week 3, increases
