@@ -2,6 +2,20 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [0.6.0-beta] – 2026-11-30
+
+### Hinzugefügt
+- Eigene Rezepte als zweites Blatt im Nährstoffrechner: Zielwerte in mg/L (genau, höchstens, mindestens), Wasserprofil und vorhandene Dünger eingeben – die App berechnet die Dosierung je Liter und Tank, aufgeteilt auf Tank A (Calcium) und Tank B (Sulfat/Phosphat)
+- EC-Prognose, die sich an gemessenen EC-Werten kalibriert, Ionenbilanz, Kennzahlen (N:K, Ca:Mg, K:Ca:Mg), Mischanleitung, Warnungen zu Ausfällung und Löslichkeit, gespeicherte Rezepte
+- Düngerbibliothek: Haifa Cal GG, Haifa MKP, Hakaphos Grün und Rot, Bittersalz, Kaliumsulfat, Ca-EDTA, Green House Feeding Grow/Hybrids/Booster PK+, CANNA Mono Trace, Phosphorsäure; eigene Dünger anlegen, Oxid oder Element pro Feld wählbar
+- Nicht deklarierter Schwefel wird über die Ladungsbilanz als Sulfat geschätzt und gekennzeichnet; Etiketten mit deklariertem Schwefel werden auf Plausibilität geprüft
+- Phosphorsäure über die Konzentration (P-Gehalt und Dichte automatisch), neutralisiert das Hydrogencarbonat des Wassers und kommt zuletzt in den Tank
+- Herstellerschema: Schwefel und Spurenelemente (Fe, Mn, Zn, Cu, B, Mo) werden berechnet; CANNA Mono Trace mit Dosis in ml/L
+
+### Geändert
+- Green House Feeding: GHF Calcium (enthält Natrium) durch Haifa Cal GG (Calciumnitrat) mit gleicher Calcium-Menge ersetzt
+- Green House Feeding Grow, Hybrids und Booster PK+ mit den Werten von den Etiketten (Grow 21-5-10 + 2 MgO)
+
 ## [0.5.0-beta] – 2026-11-01
 
 ### Hinzugefügt
